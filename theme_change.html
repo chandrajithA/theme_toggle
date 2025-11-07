@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Clock with Theme Toggle</title>
+
+  <style>
+    :root {
+      --bg-light: radial-gradient(1200px 800px at 20% 20%, #f1f5f9 0%, #e2e8f0 80%);
+      --text-light: #0f172a;
+      --card-light: #ffffff;
+      
+      --bg-dark: radial-gradient(1200px 800px at 20% 20%, #0f172a 0%, #000000 80%);
+      --text-dark: #e2e8f0;
+      --card-dark: #0f172a;
+
+      --transition: 0.4s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+
+    /* LIGHT MODE */
+    body.light {
+      background: var(--bg-light);
+      color: var(--text-light);
+    }
+
+    .clock.light {
+      background: var(--card-light);
+      color: var(--text-light);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    /* DARK MODE */
+    body.dark {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    .clock.dark {
+        background: var(--card-dark);
+        color: var(--text-dark);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.35); /* Light glow shadow */
+    }
+
+    .clock {
+      width: min(92vw, 720px);
+      border-radius: 1.25rem;
+      padding: clamp(1rem, 3vw, 2rem);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      border: none;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .time {
+      font-size: clamp(2.5rem, 12vw, 6rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ampm {
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #38bdf8;
+    }
+
+    .date{
+      opacity: 0.8;
+      font-size: 0.95rem;
+    }
+
+    .footer {
+        opacity: 0.8;
+        font-size: 0.95rem;
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 2rem;   /* Added spacing */
+    }
+  </style>
+</head>
+
+<body class="dark">
+  <main id="clock" class="clock dark">
+    
+    <div class="header">
+      <div class="title">Local Time</div>
+
+      <!-- ✅ Theme Toggle Button -->
+      <button id="themeToggle" class="toggle-btn">🌙</button>
+    </div>
+
+    <div id="date" class="date"></div>
+
+    <div class="time-row">
+      <div id="time" class="time"></div>
+      <div id="ampm" class="ampm"></div>
+    </div>
+
+    <div class="footer">
+      <span>Format: HH:MM:SS</span>
+      <span id="tz"></span>
+    </div>
+
+  </main>
+
+  <script>
+    // ---------------- CLOCK ----------------
+    function pad(n) { return n.toString().padStart(2, "0"); }
+
+    function formatDate(d) {
+      return d.toLocaleDateString(undefined, {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    function formatTime(d) {
+      let h = d.getHours();
+      let m = d.getMinutes();
+      let s = d.getSeconds();
+      let ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${pad(h)}:${pad(m)}:${pad(s)}|${ampm}`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const [t, ampm] = formatTime(now).split("|");
+
+      document.getElementById("time").textContent = t;
+      document.getElementById("ampm").textContent = ampm;
+      document.getElementById("date").textContent = formatDate(now);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // TIME ZONE
+    document.getElementById("tz").textContent =
+      Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+
+    // ---------------- THEME TOGGLE ----------------
+    const body = document.body;
+    const clock = document.getElementById("clock");
+    const toggleBtn = document.getElementById("themeToggle");
+
+    function setTheme(mode) {
+      body.className = mode;
+      clock.className = `clock ${mode}`;
+      toggleBtn.textContent = mode === "dark" ? "🌙" : "☀️";
+      localStorage.setItem("theme", mode);
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    setTheme(savedTheme);
+
+    // Toggle theme
+    toggleBtn.addEventListener("click", () => {
+      const newTheme = body.classList.contains("dark") ? "light" : "dark";
+      setTheme(newTheme);
+    });
+  </script>
+</body>
+</html>
